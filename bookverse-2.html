@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookVerse — Discover Your Next Great Read</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --lavender:#b6a6e8;
+  --lavender-deep:#8f78d1;
+  --purple-light:#efe8ff;
+  --pink:#f6d3e2;
+  --pink-light:#fdedf3;
+  --yellow:#fbefc4;
+  --cream:#fdf8ef;
+  --white:#ffffff;
+  --gold:#c9a15d;
+  --gold-light:#e9d3a3;
+  --ink:#3a2d52;
+  --ink-soft:#6b5b8a;
+  --shadow: 58,45,82;
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-sm: 10px;
+  --ff-display: 'Fraunces', serif;
+  --ff-body: 'Outfit', sans-serif;
+  --transition: .4s cubic-bezier(.22,.68,.32,1);
+}
+[data-theme="dark"]{
+  --cream:#241a35;
+  --white:#2c2140;
+  --purple-light:#33254a;
+  --pink-light:#3a2740;
+  --yellow:#3a3324;
+  --ink:#f3ecff;
+  --ink-soft:#cbb8ec;
+  --shadow: 0,0,0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--ff-body);
+  background:var(--cream);
+  color:var(--ink);
+  transition:background var(--transition), color var(--transition);
+  overflow-x:hidden;
+}
+img,svg{max-width:100%;display:block;}
+a{text-decoration:none;color:inherit;}
+ul{list-style:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+::selection{background:var(--gold-light);color:var(--ink);}
+.container{max-width:1240px;margin:0 auto;padding:0 28px;}
+.eyebrow{
+  font-family:var(--ff-body);
+  font-size:.78rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold);
+  font-weight:600;
+  display:inline-block;
+  margin-bottom:14px;
+}
+.section-title{
+  font-family:var(--ff-display);
+  font-size:clamp(1.9rem,3.6vw,2.9rem);
+  font-weight:600;
+  line-height:1.15;
+  margin-bottom:16px;
+}
+.section-sub{
+  color:var(--ink-soft);
+  font-size:1.02rem;
+  max-width:560px;
+  line-height:1.7;
+}
+.section-head{margin-bottom:52px;}
+.section-head.center{text-align:center;margin-left:auto;margin-right:auto;}
+.section-head.center .section-sub{margin-left:auto;margin-right:auto;}
+section{padding:110px 0;position:relative;}
+
+/* fade in on scroll */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .9s ease, transform .9s cubic-bezier(.22,.68,.32,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ============ SCROLLBAR / PAGE BG DECOR ============ */
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(182,166,232,.28), transparent 40%),
+    radial-gradient(circle at 92% 18%, rgba(246,211,226,.30), transparent 42%),
+    radial-gradient(circle at 50% 92%, rgba(251,239,196,.35), transparent 45%);
+  z-index:-2;
+  pointer-events:none;
+}
+
+/* ============ NAVBAR ============ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:18px 0;
+  transition:all var(--transition);
+}
+.navbar.scrolled{
+  padding:10px 0;
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 8px 32px rgba(var(--shadow),.08);
+}
+[data-theme="dark"] .navbar.scrolled{background:rgba(44,33,64,.6);}
+.nav-inner{
+  max-width:1240px;margin:0 auto;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+}
+.logo{
+  font-family:var(--ff-display);
+  font-size:1.55rem;font-weight:700;
+  display:flex;align-items:center;gap:10px;
+  letter-spacing:.01em;
+}
+.logo .mark{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--lavender),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(143,120,209,.4);
+  font-size:1rem;color:#fff;
+}
+.logo span.accent{color:var(--gold);}
+.nav-links{display:flex;gap:34px;align-items:center;}
+.nav-links a{
+  font-size:.95rem;font-weight:500;color:var(--ink);position:relative;padding:4px 0;
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;bottom:-2px;width:0;height:2px;
+  background:var(--gold);transition:width .3s ease;
+}
+.nav-links a:hover::after{width:100%;}
+.nav-actions{display:flex;align-items:center;gap:14px;}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(182,166,232,.18);
+  transition:all .3s ease;position:relative;
+}
+.icon-btn:hover{background:var(--lavender);color:#fff;transform:translateY(-2px);}
+.cart-count{
+  position:absolute;top:-4px;right:-4px;
+  background:var(--gold);color:#fff;font-size:.65rem;font-weight:700;
+  width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.hamburger{display:none;flex-direction:column;gap:5px;width:42px;height:42px;align-items:center;justify-content:center;border-radius:50%;}
+.hamburger span{width:22px;height:2px;background:var(--ink);border-radius:2px;transition:all .3s ease;}
+.hamburger.active span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.active span:nth-child(2){opacity:0;}
+.hamburger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+/* mobile menu */
+.mobile-menu{
+  position:fixed;top:0;right:-100%;width:min(78vw,320px);height:100vh;z-index:1100;
+  background:var(--white);box-shadow:-10px 0 40px rgba(var(--shadow),.15);
+  transition:right var(--transition);padding:100px 32px 32px;
+}
+.mobile-menu.open{right:0;}
+.mobile-menu a{display:block;padding:14px 0;font-size:1.1rem;font-family:var(--ff-display);border-bottom:1px solid rgba(182,166,232,.2);}
+.menu-close{position:absolute;top:28px;right:28px;font-size:1.6rem;}
+.overlay{position:fixed;inset:0;background:rgba(58,45,82,.4);z-index:1050;opacity:0;pointer-events:none;transition:opacity .3s ease;}
+.overlay.show{opacity:1;pointer-events:all;}
+
+/* search panel */
+.search-panel{
+  position:fixed;top:0;left:0;right:0;z-index:1200;
+  background:var(--white);box-shadow:0 10px 40px rgba(var(--shadow),.15);
+  padding:26px 0;transform:translateY(-100%);transition:transform var(--transition);
+}
+.search-panel.open{transform:translateY(0);}
+.search-panel .container{display:flex;align-items:center;gap:16px;}
+.search-panel input{
+  flex:1;border:none;background:transparent;font-family:var(--ff-display);
+  font-size:1.4rem;color:var(--ink);outline:none;
+}
+.search-panel input::placeholder{color:var(--ink-soft);opacity:.5;}
+.search-close{font-size:1.4rem;color:var(--ink-soft);}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:15px 32px;border-radius:100px;font-weight:600;font-size:.95rem;
+  transition:all var(--transition);cursor:pointer;
+}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),#dbb877);
+  color:#fff;box-shadow:0 10px 26px rgba(201,161,93,.4);
+}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(201,161,93,.5);}
+.btn-outline{
+  border:1.5px solid var(--ink);color:var(--ink);background:transparent;
+}
+.btn-outline:hover{background:var(--ink);color:var(--cream);transform:translateY(-3px);}
+.btn-small{padding:10px 22px;font-size:.82rem;border-radius:100px;}
+
+/* ============ HERO ============ */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding-top:120px;position:relative;overflow:hidden;
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.6);backdrop-filter:blur(10px);
+  padding:8px 18px;border-radius:100px;font-size:.82rem;font-weight:600;
+  color:var(--ink-soft);margin-bottom:26px;border:1px solid rgba(201,161,93,.3);
+}
+.hero-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);}
+.hero h1{
+  font-family:var(--ff-display);
+  font-size:clamp(2.6rem,5.4vw,4.4rem);
+  font-weight:700;line-height:1.08;margin-bottom:22px;
+}
+.hero h1 em{
+  font-style:italic;font-weight:500;
+  background:linear-gradient(120deg,var(--lavender-deep),var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{
+  font-size:1.08rem;color:var(--ink-soft);max-width:480px;margin-bottom:36px;line-height:1.75;
+}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:48px;}
+.hero-stats{display:flex;gap:40px;}
+.hero-stats div{}
+.hero-stats strong{font-family:var(--ff-display);font-size:1.7rem;display:block;color:var(--ink);}
+.hero-stats span{font-size:.82rem;color:var(--ink-soft);}
+
+/* hero illustration - stacked floating books made of CSS */
+.hero-art{position:relative;height:520px;display:flex;align-items:center;justify-content:center;}
+.book-stack{position:relative;width:100%;height:100%;}
+.floating-book{
+  position:absolute;border-radius:6px 12px 12px 6px;
+  box-shadow:0 30px 50px -12px rgba(var(--shadow),.35), inset -6px 0 12px rgba(0,0,0,.08);
+  animation:float 6s ease-in-out infinite;
+}
+.floating-book::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:10px;
+  background:rgba(255,255,255,.35);
+}
+.fb1{width:170px;height:240px;background:linear-gradient(155deg,var(--lavender),var(--lavender-deep));top:10%;left:8%;transform:rotate(-14deg);animation-delay:0s;}
+.fb2{width:150px;height:210px;background:linear-gradient(155deg,var(--pink),#ecb7c9);top:42%;left:38%;transform:rotate(8deg);animation-delay:1.2s;z-index:3;}
+.fb3{width:140px;height:195px;background:linear-gradient(155deg,var(--yellow),#f0da8f);top:8%;left:56%;transform:rotate(16deg);animation-delay:2.1s;}
+.fb4{width:130px;height:180px;background:linear-gradient(155deg,var(--gold-light),var(--gold));top:52%;left:2%;transform:rotate(-10deg);animation-delay:.6s;}
+.floating-book .title-line{position:absolute;left:26px;right:14px;top:30%;height:2px;background:rgba(255,255,255,.55);}
+.floating-book .title-line:nth-child(2){top:38%;width:60%;}
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate(var(--r,0deg));}
+  50%{transform:translateY(-22px) rotate(var(--r,0deg));}
+}
+.fb1{--r:-14deg;} .fb2{--r:8deg;} .fb3{--r:16deg;} .fb4{--r:-10deg;}
+.orbit-ring{
+  position:absolute;top:50%;left:50%;width:400px;height:400px;
+  border:1.5px dashed rgba(201,161,93,.35);border-radius:50%;
+  transform:translate(-50%,-50%);animation:spin 40s linear infinite;
+}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.sparkle{position:absolute;font-size:1.4rem;color:var(--gold);animation:twinkle 2.4s ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(.8);}50%{opacity:1;transform:scale(1.15);}}
+
+/* ============ ABOUT ============ */
+.about{background:var(--white);border-radius:48px;margin:0 20px;}
+.about-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:center;}
+.about-visual{
+  position:relative;border-radius:var(--radius-lg);overflow:hidden;
+  background:linear-gradient(160deg,var(--purple-light),var(--pink-light));
+  aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;
+}
+.about-visual .quote-mark{font-family:var(--ff-display);font-size:9rem;color:rgba(201,161,93,.4);line-height:1;}
+.about-features{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px;}
+.feature-card{
+  background:var(--cream);padding:22px;border-radius:var(--radius-md);
+  transition:transform .35s ease, box-shadow .35s ease;
+}
+.feature-card:hover{transform:translateY(-6px);box-shadow:0 18px 32px rgba(var(--shadow),.12);}
+.feature-card .ico{font-size:1.6rem;margin-bottom:10px;}
+.feature-card h4{font-family:var(--ff-display);font-size:1.05rem;margin-bottom:6px;}
+.feature-card p{font-size:.86rem;color:var(--ink-soft);line-height:1.5;}
+
+/* ============ BOOK CARDS (shared) ============ */
+.book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;}
+.book-card{
+  background:var(--white);border-radius:var(--radius-md);padding:18px;
+  transition:transform .45s cubic-bezier(.22,.68,.32,1), box-shadow .45s ease;
+  position:relative;
+}
+.book-card:hover{transform:translateY(-10px);box-shadow:0 26px 46px rgba(var(--shadow),.16);}
+.book-cover{
+  aspect-ratio:3/4.2;border-radius:12px;position:relative;overflow:hidden;
+  margin-bottom:16px;display:flex;flex-direction:column;justify-content:space-between;
+  padding:18px;transition:transform .5s ease;box-shadow:0 14px 24px -8px rgba(var(--shadow),.3);
+}
+.book-card:hover .book-cover{transform:perspective(600px) rotateY(-6deg) scale(1.02);}
+.book-cover .badge{
+  align-self:flex-start;background:rgba(255,255,255,.85);color:var(--ink);
+  font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:100px;letter-spacing:.03em;
+}
+.book-cover .cover-title{font-family:var(--ff-display);color:#fff;font-size:1.05rem;font-weight:600;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.2);}
+.book-cover::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.18));
+  pointer-events:none;
+}
+.book-info .cat{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:700;}
+.book-info h3{font-family:var(--ff-display);font-size:1.08rem;margin:6px 0 3px;font-weight:600;}
+.book-info .author{font-size:.86rem;color:var(--ink-soft);margin-bottom:10px;}
+.book-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.stars{color:var(--gold);font-size:.85rem;letter-spacing:1px;}
+.price{font-family:var(--ff-display);font-weight:700;font-size:1.15rem;}
+.price .old{font-size:.8rem;color:var(--ink-soft);text-decoration:line-through;font-weight:400;margin-right:6px;}
+.buy-btn{
+  width:100%;padding:12px;border-radius:100px;background:var(--ink);color:var(--cream);
+  font-weight:600;font-size:.87rem;transition:all .3s ease;
+}
+.buy-btn:hover{background:var(--gold);color:#fff;}
+
+.section-nav-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:44px;}
+.tab-btn{
+  padding:10px 20px;border-radius:100px;border:1.4px solid rgba(182,166,232,.4);
+  font-size:.85rem;font-weight:600;color:var(--ink-soft);transition:all .3s ease;
+}
+.tab-btn.active,.tab-btn:hover{background:var(--lavender);border-color:var(--lavender);color:#fff;}
+
+/* ============ FEATURED AUTHORS ============ */
+.authors-section{background:linear-gradient(180deg,var(--pink-light),var(--cream));border-radius:48px;margin:0 20px;}
+.author-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;}
+.author-card{
+  background:var(--white);border-radius:var(--radius-md);padding:34px 26px;text-align:center;
+  transition:transform .4s cubic-bezier(.22,.68,.32,1), box-shadow .4s ease;
+  position:relative;overflow:hidden;
+}
+.author-card::before{
+  content:"";position:absolute;top:-60px;right:-60px;width:140px;height:140px;border-radius:50%;
+  background:linear-gradient(135deg,var(--yellow),var(--pink));opacity:.5;
+  transition:transform .5s ease;
+}
+.author-card:hover::before{transform:scale(1.3);}
+.author-card:hover{transform:translateY(-10px);box-shadow:0 26px 46px rgba(var(--shadow),.16);}
+.author-photo{
+  width:96px;height:96px;border-radius:50%;margin:0 auto 20px;position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-display);font-weight:700;font-size:1.9rem;color:#fff;
+  box-shadow:0 14px 26px -8px rgba(var(--shadow),.35);
+  border:4px solid var(--white);
+}
+.author-card h4{font-family:var(--ff-display);font-size:1.15rem;font-weight:600;margin-bottom:4px;position:relative;z-index:1;}
+.author-genre{
+  display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--gold);background:rgba(201,161,93,.12);padding:5px 14px;border-radius:100px;
+  margin-bottom:14px;position:relative;z-index:1;
+}
+.author-card p{font-size:.87rem;color:var(--ink-soft);line-height:1.65;position:relative;z-index:1;}
+.author-social{display:flex;gap:10px;justify-content:center;margin-top:16px;position:relative;z-index:1;}
+.author-social a{
+  width:34px;height:34px;border-radius:50%;background:var(--purple-light);
+  display:flex;align-items:center;justify-content:center;font-size:.82rem;
+  transition:all .3s ease;
+}
+.author-social a:hover{background:var(--gold);color:#fff;transform:translateY(-2px);}
+
+/* ============ CATEGORIES ============ */
+.cat-section{background:linear-gradient(180deg,var(--purple-light),var(--cream));}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+.cat-card{
+  background:var(--white);border-radius:var(--radius-md);padding:28px 20px;text-align:center;
+  transition:all .4s ease;position:relative;overflow:hidden;
+}
+.cat-card::before{
+  content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--lavender),var(--pink));
+  opacity:0;transition:opacity .4s ease;z-index:0;
+}
+.cat-card:hover::before{opacity:1;}
+.cat-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 34px rgba(var(--shadow),.16);}
+.cat-card:hover .cat-icon,.cat-card:hover h4,.cat-card:hover span{color:#fff;position:relative;z-index:1;}
+.cat-icon{font-size:2.1rem;margin-bottom:14px;position:relative;z-index:1;}
+.cat-card h4{font-family:var(--ff-display);font-size:1.02rem;margin-bottom:4px;position:relative;z-index:1;}
+.cat-card span{font-size:.78rem;color:var(--ink-soft);position:relative;z-index:1;}
+
+/* ============ OFFERS ============ */
+.offers{background:var(--white);border-radius:48px;margin:0 20px;}
+.offer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.offer-card{
+  border-radius:var(--radius-lg);padding:36px 30px;position:relative;overflow:hidden;min-height:260px;
+  display:flex;flex-direction:column;justify-content:flex-end;color:#fff;
+  transition:transform .4s ease;
+}
+.offer-card:hover{transform:translateY(-8px);}
+.offer-card.o1{background:linear-gradient(150deg,var(--lavender-deep),var(--lavender));}
+.offer-card.o2{background:linear-gradient(150deg,#e0a4bc,var(--pink));}
+.offer-card.o3{background:linear-gradient(150deg,var(--gold),#e8c47f);}
+.offer-tag{position:absolute;top:24px;left:30px;background:rgba(255,255,255,.25);backdrop-filter:blur(6px);padding:6px 14px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.05em;}
+.offer-card h3{font-family:var(--ff-display);font-size:1.6rem;margin-bottom:10px;}
+.offer-card p{font-size:.88rem;opacity:.9;margin-bottom:18px;}
+
+/* ============ BLOG ============ */
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;}
+.blog-card{background:var(--white);border-radius:var(--radius-md);overflow:hidden;transition:all .4s ease;}
+.blog-card:hover{transform:translateY(-8px);box-shadow:0 22px 40px rgba(var(--shadow),.14);}
+.blog-thumb{height:190px;position:relative;}
+.blog-thumb .qmark{font-family:var(--ff-display);font-size:3rem;color:rgba(255,255,255,.55);position:absolute;bottom:14px;left:20px;}
+.blog-body{padding:24px;}
+.blog-date{font-size:.75rem;color:var(--gold);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;display:block;}
+.blog-body h3{font-family:var(--ff-display);font-size:1.15rem;margin-bottom:10px;line-height:1.35;}
+.blog-body p{font-size:.87rem;color:var(--ink-soft);line-height:1.6;margin-bottom:14px;}
+.read-more{font-size:.85rem;font-weight:700;color:var(--ink);border-bottom:1.5px solid var(--gold);padding-bottom:2px;}
+
+/* ============ TESTIMONIALS ============ */
+.testi-section{background:linear-gradient(180deg,var(--cream),var(--pink-light));}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.testi-card{background:var(--white);padding:32px;border-radius:var(--radius-md);position:relative;}
+.testi-card .stars{margin-bottom:14px;display:block;}
+.testi-card p{font-size:.95rem;line-height:1.7;color:var(--ink);margin-bottom:22px;font-style:italic;}
+.testi-person{display:flex;align-items:center;gap:14px;}
+.avatar{
+  width:48px;height:48px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-display);font-weight:700;color:#fff;font-size:1.05rem;
+}
+.testi-person h5{font-size:.92rem;font-weight:700;}
+.testi-person span{font-size:.78rem;color:var(--ink-soft);}
+
+/* ============ NEWSLETTER ============ */
+.newsletter{
+  background:linear-gradient(135deg,var(--lavender-deep),var(--lavender) 45%,var(--pink) 100%);
+  border-radius:48px;margin:0 20px;padding:80px 40px;text-align:center;color:#fff;position:relative;overflow:hidden;
+}
+.newsletter::before,.newsletter::after{
+  content:"";position:absolute;width:300px;height:300px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.newsletter::before{top:-120px;left:-100px;}
+.newsletter::after{bottom:-140px;right:-80px;}
+.newsletter h2{font-family:var(--ff-display);font-size:clamp(1.8rem,3.4vw,2.6rem);margin-bottom:14px;position:relative;}
+.newsletter p{opacity:.9;max-width:500px;margin:0 auto 32px;position:relative;}
+.newsletter-form{display:flex;gap:12px;max-width:460px;margin:0 auto;position:relative;flex-wrap:wrap;justify-content:center;}
+.newsletter-form input{
+  flex:1;min-width:220px;padding:15px 22px;border-radius:100px;border:none;outline:none;
+  font-family:inherit;font-size:.92rem;
+}
+.newsletter-note{font-size:.75rem;opacity:.75;margin-top:14px;position:relative;}
+
+/* ============ FAQ ============ */
+.faq-list{max-width:820px;margin:0 auto;}
+.faq-item{
+  background:var(--white);border-radius:var(--radius-md);margin-bottom:14px;overflow:hidden;
+  border:1px solid rgba(182,166,232,.25);
+}
+.faq-q{
+  display:flex;align-items:center;justify-content:space-between;padding:22px 26px;font-weight:600;
+  font-family:var(--ff-display);font-size:1.02rem;
+}
+.faq-q .plus{font-size:1.3rem;color:var(--gold);transition:transform .35s ease;flex-shrink:0;margin-left:16px;}
+.faq-item.open .plus{transform:rotate(135deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+.faq-a p{padding:0 26px 22px;color:var(--ink-soft);font-size:.9rem;line-height:1.7;}
+
+/* ============ CONTACT ============ */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;}
+.contact-form{display:flex;flex-direction:column;gap:18px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.contact-form input,.contact-form textarea{
+  width:100%;padding:16px 20px;border-radius:var(--radius-sm);border:1.4px solid rgba(182,166,232,.35);
+  background:var(--white);font-family:inherit;font-size:.92rem;color:var(--ink);outline:none;
+  transition:border-color .3s ease;
+}
+.contact-form input:focus,.contact-form textarea:focus{border-color:var(--gold);}
+.contact-form textarea{resize:vertical;min-height:130px;}
+.contact-info{display:flex;flex-direction:column;gap:20px;}
+.info-card{
+  background:var(--white);padding:22px 26px;border-radius:var(--radius-md);display:flex;gap:18px;align-items:flex-start;
+}
+.info-card .ico{
+  width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--lavender),var(--pink));
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.2rem;color:#fff;
+}
+.info-card h5{font-family:var(--ff-display);font-size:1rem;margin-bottom:4px;}
+.info-card p{font-size:.86rem;color:var(--ink-soft);line-height:1.6;}
+.social-row{display:flex;gap:12px;margin-top:6px;}
+.social-row a{
+  width:42px;height:42px;border-radius:50%;background:var(--white);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+  box-shadow:0 6px 16px rgba(var(--shadow),.1);transition:all .3s ease;
+}
+.social-row a:hover{background:var(--gold);color:#fff;transform:translateY(-3px);}
+
+/* ============ FOOTER ============ */
+footer{background:var(--ink);color:var(--cream);padding:80px 0 26px;margin-top:60px;}
+[data-theme="dark"] footer{background:#1a1327;}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:50px;margin-bottom:50px;}
+.footer-logo{font-family:var(--ff-display);font-size:1.5rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.footer-logo .mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--lavender),var(--pink));display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.footer-about p{color:#c9bfdd;font-size:.88rem;line-height:1.7;max-width:280px;margin-bottom:20px;}
+.footer h5{font-family:var(--ff-display);margin-bottom:20px;font-size:1.02rem;}
+.footer ul li{margin-bottom:12px;}
+.footer ul li a{color:#c9bfdd;font-size:.87rem;transition:color .3s ease;}
+.footer ul li a:hover{color:var(--gold-light);}
+.footer-social{display:flex;gap:10px;margin-top:6px;}
+.footer-social a{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;transition:all .3s ease;}
+.footer-social a:hover{background:var(--gold);}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.12);padding-top:26px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  font-size:.82rem;color:#a89bc4;
+}
+.footer-bottom .links{display:flex;gap:22px;}
+
+/* ============ BACK TO TOP / TOGGLE ============ */
+.back-top{
+  position:fixed;bottom:28px;right:28px;width:50px;height:50px;border-radius:50%;
+  background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;z-index:900;opacity:0;pointer-events:none;transform:translateY(20px);
+  transition:all .4s ease;box-shadow:0 10px 24px rgba(var(--shadow),.25);
+}
+.back-top.show{opacity:1;pointer-events:all;transform:translateY(0);}
+.back-top:hover{background:var(--gold);}
+.theme-toggle{
+  width:42px;height:42px;border-radius:50%;background:rgba(182,166,232,.18);
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;transition:all .3s ease;
+}
+.theme-toggle:hover{background:var(--lavender);color:#fff;}
+
+/* toast */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translate(-50%,120%);z-index:1400;
+  background:var(--ink);color:var(--cream);padding:16px 30px;border-radius:100px;
+  font-size:.88rem;font-weight:600;box-shadow:0 14px 30px rgba(var(--shadow),.3);
+  transition:transform .45s cubic-bezier(.22,.68,.32,1);
+}
+.toast.show{transform:translate(-50%,0);}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1080px){
+  .book-grid{grid-template-columns:repeat(3,1fr);}
+  .author-grid{grid-template-columns:repeat(2,1fr);}
+  .cat-grid{grid-template-columns:repeat(3,1fr);}
+  .offer-grid,.blog-grid,.testi-grid{grid-template-columns:repeat(2,1fr);}
+  .about-grid,.contact-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:860px){
+  .hero-grid{grid-template-columns:1fr;}
+  .hero-art{height:380px;order:-1;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+}
+@media(max-width:640px){
+  section{padding:76px 0;}
+  .book-grid{grid-template-columns:repeat(2,1fr);}
+  .author-grid{grid-template-columns:1fr;}
+  .cat-grid{grid-template-columns:repeat(2,1fr);}
+  .offer-grid,.blog-grid,.testi-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:34px;}
+  .form-row{grid-template-columns:1fr;}
+  .hero-stats{gap:24px;flex-wrap:wrap;}
+  .about,.offers,.newsletter{margin:0 12px;border-radius:32px;}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#home" class="logo"><span class="mark">📖</span>Book<span class="accent">Verse</span></a>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#featured">Books</a>
+      <a href="#categories">Categories</a>
+      <a href="#blog">Blog</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn theme-toggle" id="themeToggle" title="Toggle dark mode">🌙</button>
+      <button class="icon-btn" id="searchOpen" title="Search">🔍</button>
+      <button class="icon-btn" id="cartBtn" title="Cart">🛍️<span class="cart-count" id="cartCount">0</span></button>
+      <button class="icon-btn hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="search-panel" id="searchPanel">
+  <div class="container">
+    <input type="text" id="searchInput" placeholder="Search by title, author, or genre...">
+    <span class="search-close" id="searchClose">✕</span>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+  <span class="menu-close" id="menuClose">✕</span>
+  <a href="#home">Home</a>
+  <a href="#about">About</a>
+  <a href="#featured">Books</a>
+  <a href="#categories">Categories</a>
+  <a href="#bestsellers">Best Sellers</a>
+  <a href="#blog">Blog</a>
+  <a href="#faq">FAQ</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="home">
+  <div class="container hero-grid">
+    <div class="hero-copy reveal in">
+      <div class="hero-eyebrow"><span class="dot"></span>Curated by book lovers, for book lovers</div>
+      <h1>Discover Your Next <em>Great Read</em></h1>
+      <p>BookVerse brings together timeless classics, hidden gems, and the season's most-loved new releases — handpicked and delivered with a little bit of magic.</p>
+      <div class="hero-btns">
+        <a href="#featured" class="btn btn-gold">Browse Books</a>
+        <a href="#categories" class="btn btn-outline">Explore Categories</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>12,400+</strong><span>Titles in library</span></div>
+        <div><strong>38,000+</strong><span>Happy readers</span></div>
+        <div><strong>4.9★</strong><span>Average rating</span></div>
+      </div>
+    </div>
+    <div class="hero-art reveal in">
+      <div class="orbit-ring"></div>
+      <span class="sparkle" style="top:6%;right:12%;">✦</span>
+      <span class="sparkle" style="bottom:14%;left:4%;animation-delay:.8s;">✧</span>
+      <span class="sparkle" style="top:44%;right:2%;animation-delay:1.5s;">✦</span>
+      <div class="book-stack">
+        <div class="floating-book fb1"><div class="title-line"></div><div class="title-line"></div></div>
+        <div class="floating-book fb2"><div class="title-line"></div><div class="title-line"></div></div>
+        <div class="floating-book fb3"><div class="title-line"></div><div class="title-line"></div></div>
+        <div class="floating-book fb4"><div class="title-line"></div><div class="title-line"></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about">
+  <div class="container about-grid">
+    <div class="about-visual reveal"><span class="quote-mark">“</span></div>
+    <div class="about-copy">
+      <span class="eyebrow reveal">About BookVerse</span>
+      <h2 class="section-title reveal">A cozy corner of the internet, built for people who fall in love with stories</h2>
+      <p class="section-sub reveal" style="max-width:100%;">Founded by readers who missed the feeling of wandering a good bookshop, BookVerse pairs thoughtful curation with a seamless online experience. Every title on our shelves is chosen with care — from beloved classics to the boldest debut voices.</p>
+      <div class="about-features">
+        <div class="feature-card reveal"><div class="ico">🚚</div><h4>Free Delivery</h4><p>On every order over $35, nationwide.</p></div>
+        <div class="feature-card reveal"><div class="ico">🌱</div><h4>Sustainably Printed</h4><p>Partnering with eco-conscious publishers.</p></div>
+        <div class="feature-card reveal"><div class="ico">💌</div><h4>Handwritten Notes</h4><p>A little surprise tucked in every parcel.</p></div>
+        <div class="feature-card reveal"><div class="ico">🔄</div><h4>Easy Returns</h4><p>30-day no-questions-asked policy.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURED BOOKS ============ -->
+<section id="featured">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Featured Collection</span>
+      <h2 class="section-title">Shelves worth lingering on</h2>
+      <p class="section-sub">Twelve stories our readers can't stop talking about this month.</p>
+    </div>
+    <div class="section-nav-tabs" id="tabFilters">
+      <button class="tab-btn active" data-filter="all">All</button>
+      <button class="tab-btn" data-filter="Fiction">Fiction</button>
+      <button class="tab-btn" data-filter="Mystery">Mystery</button>
+      <button class="tab-btn" data-filter="Fantasy">Fantasy</button>
+      <button class="tab-btn" data-filter="Romance">Romance</button>
+      <button class="tab-btn" data-filter="Sci-Fi">Sci-Fi</button>
+      <button class="tab-btn" data-filter="Non-Fiction">Non-Fiction</button>
+    </div>
+    <div class="book-grid" id="featuredGrid"></div>
+  </div>
+</section>
+
+<!-- ============ FEATURED AUTHORS ============ -->
+<section class="authors-section" id="authors">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Voices We Love</span>
+      <h2 class="section-title">Featured Authors</h2>
+      <p class="section-sub">Meet the storytellers behind the books our readers keep coming back to.</p>
+    </div>
+    <div class="author-grid" id="authorGrid"></div>
+  </div>
+</section>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="cat-section" id="categories">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Browse by Genre</span>
+      <h2 class="section-title">Find your favorite shelf</h2>
+      <p class="section-sub">From heart-pounding mysteries to cozy self-help — there's a genre for every mood.</p>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</section>
+
+<!-- ============ BEST SELLERS ============ -->
+<section id="bestsellers">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Reader Favorites</span>
+      <h2 class="section-title">Best Sellers</h2>
+      <p class="section-sub">The titles flying off our shelves — and staying on reading lists for months.</p>
+    </div>
+    <div class="book-grid" id="bestsellerGrid"></div>
+  </div>
+</section>
+
+<!-- ============ NEW ARRIVALS ============ -->
+<section id="newarrivals" style="background:linear-gradient(180deg,var(--cream),var(--yellow) 120%);border-radius:48px;margin:0 20px;">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Just Landed</span>
+      <h2 class="section-title">New Arrivals</h2>
+      <p class="section-sub">Fresh off the press — the newest additions to our ever-growing library.</p>
+    </div>
+    <div class="book-grid" id="arrivalsGrid"></div>
+  </div>
+</section>
+
+<!-- ============ SPECIAL OFFERS ============ -->
+<section class="offers" id="offers">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Limited Time</span>
+      <h2 class="section-title">Special Offers</h2>
+      <p class="section-sub">Sweet deals for sweeter reading nights.</p>
+    </div>
+    <div class="offer-grid">
+      <div class="offer-card o1 reveal">
+        <span class="offer-tag">30% OFF</span>
+        <h3>Fantasy Bundle</h3>
+        <p>Any 3 fantasy titles, one unbeatable price.</p>
+        <a href="#featured" class="btn btn-small" style="background:#fff;color:var(--ink);">Shop Bundle</a>
+      </div>
+      <div class="offer-card o2 reveal">
+        <span class="offer-tag">BUY 2 GET 1</span>
+        <h3>Romance Reads</h3>
+        <p>Stock up on swoon-worthy stories this week only.</p>
+        <a href="#featured" class="btn btn-small" style="background:#fff;color:var(--ink);">Shop Bundle</a>
+      </div>
+      <div class="offer-card o3 reveal">
+        <span class="offer-tag">FREE GIFT</span>
+        <h3>First Order Surprise</h3>
+        <p>A free bookmark & tote with orders over $50.</p>
+        <a href="#featured" class="btn btn-small" style="background:#fff;color:var(--ink);">Shop Now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BLOG ============ -->
+<section id="blog">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">The Reading Room</span>
+      <h2 class="section-title">From our blog</h2>
+      <p class="section-sub">Notes, recommendations, and musings from our team of book nerds.</p>
+    </div>
+    <div class="blog-grid" id="blogGrid"></div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="testi-section" id="testimonials">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Reader Love</span>
+      <h2 class="section-title">What our community says</h2>
+    </div>
+    <div class="testi-grid" id="testiGrid"></div>
+  </div>
+</section>
+
+<!-- ============ NEWSLETTER ============ -->
+<section>
+  <div class="container">
+    <div class="newsletter reveal">
+      <h2>Never miss a good story</h2>
+      <p>Join 20,000+ readers getting weekly picks, early access to sales, and cozy reading recommendations.</p>
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" placeholder="Enter your email address" required>
+        <button type="submit" class="btn btn-small" style="background:#fff;color:var(--ink);padding:15px 26px;">Subscribe</button>
+      </form>
+      <p class="newsletter-note">No spam, ever. Unsubscribe anytime.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Good to Know</span>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-list" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Get in Touch</span>
+      <h2 class="section-title">We'd love to hear from you</h2>
+      <p class="section-sub">Questions about an order, a recommendation, or just want to talk books? Send us a note.</p>
+    </div>
+    <div class="contact-grid">
+      <form class="contact-form reveal" id="contactForm">
+        <div class="form-row">
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Your Email" required>
+        </div>
+        <input type="text" placeholder="Subject">
+        <textarea placeholder="Your Message" required></textarea>
+        <button type="submit" class="btn btn-gold" style="align-self:flex-start;">Send Message</button>
+      </form>
+      <div class="contact-info reveal">
+        <div class="info-card">
+          <div class="ico">📍</div>
+          <div><h5>Visit our shop</h5><p>221 Willow Lane, Hyderabad, Sindh, Pakistan</p></div>
+        </div>
+        <div class="info-card">
+          <div class="ico">📞</div>
+          <div><h5>Call us</h5><p>+92 300 123 4567 · Mon–Sat, 10am–7pm</p></div>
+        </div>
+        <div class="info-card">
+          <div class="ico">✉️</div>
+          <div><h5>Email us</h5><p>hello@bookverse.com</p></div>
+        </div>
+        <div class="info-card">
+          <div class="ico">🌐</div>
+          <div>
+            <h5>Follow along</h5>
+            <div class="social-row">
+              <a href="#" title="Instagram">📷</a>
+              <a href="#" title="Facebook">📘</a>
+              <a href="#" title="Twitter">🐦</a>
+              <a href="#" title="Pinterest">📌</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <div class="footer-logo"><span class="mark">📖</span>BookVerse</div>
+        <p>A cozy, curated corner of the internet for people who fall in love with stories, one page at a time.</p>
+        <div class="footer-social">
+          <a href="#">📷</a><a href="#">📘</a><a href="#">🐦</a><a href="#">📌</a>
+        </div>
+      </div>
+      <div class="footer">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#featured">Featured Books</a></li>
+          <li><a href="#categories">Categories</a></li>
+          <li><a href="#blog">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+          <li><a href="#">Shipping Info</a></li>
+          <li><a href="#">Order Tracking</a></li>
+          <li><a href="#">Gift Cards</a></li>
+        </ul>
+      </div>
+      <div class="footer">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms & Conditions</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="#">Refund Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 BookVerse. All rights reserved.</span>
+      <div class="links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms & Conditions</a>
+        <a href="#">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop">↑</button>
+<div class="toast" id="toast">Added to cart 🛍️</div>
+
+<script>
+/* ============================================================
+   DATA
+============================================================ */
+const gradients = [
+  ['#b6a6e8','#8f78d1'], ['#f6d3e2','#e0a4bc'], ['#fbefc4','#e8c47f'],
+  ['#c9a15d','#e9d3a3'], ['#8f78d1','#6b5b8a'], ['#e0a4bc','#c97a99'],
+  ['#e8c47f','#c9a15d'], ['#b6a6e8','#f6d3e2'], ['#7a67b8','#b6a6e8'],
+  ['#f6d3e2','#fbefc4'], ['#8f78d1','#e0a4bc'], ['#e9d3a3','#c9a15d']
+];
+
+const books = [
+  {t:"The Silent Orchard",a:"Elena Marlowe",p:18.99,op:null,r:5,c:"Fiction",badge:"Editor's Pick",type:["featured"]},
+  {t:"Whispers of Ravenwood",a:"Callum Ashby",p:16.50,op:22.00,r:4,c:"Mystery",badge:"On Sale",type:["featured","bestseller"]},
+  {t:"The Dragon's Lantern",a:"Ines Falkner",p:21.00,op:null,r:5,c:"Fantasy",badge:"New",type:["featured","newarrivals"]},
+  {t:"Letters to Juniper",a:"Rosalind Hart",p:14.75,op:null,r:4,c:"Romance",badge:null,type:["featured"]},
+  {t:"Beyond the Ion Field",a:"Marcus Vela",p:19.99,op:null,r:5,c:"Sci-Fi",badge:"Bestseller",type:["featured","bestseller"]},
+  {t:"The Quiet Kingdom",a:"Ines Falkner",p:17.25,op:20.00,r:4,c:"Fantasy",badge:"On Sale",type:["featured"]},
+  {t:"Midnight in Cordoba",a:"Sofia Reyes",p:15.40,op:null,r:5,c:"Fiction",badge:null,type:["featured","newarrivals"]},
+  {t:"The Ledger of Lies",a:"Callum Ashby",p:18.00,op:null,r:4,c:"Mystery",badge:"New",type:["featured","newarrivals"]},
+  {t:"Paper Hearts & Petals",a:"Rosalind Hart",p:13.99,op:null,r:5,c:"Romance",badge:"Bestseller",type:["featured","bestseller"]},
+  {t:"The Last Cartographer",a:"Marcus Vela",p:20.50,op:null,r:4,c:"Sci-Fi",badge:null,type:["featured"]},
+  {t:"A Thousand Small Kindnesses",a:"Nadia Osei",p:16.00,op:null,r:5,c:"Non-Fiction",badge:"Editor's Pick",type:["featured","bestseller"]},
+  {t:"The Bookbinder's Daughter",a:"Elena Marlowe",p:19.25,op:24.00,r:5,c:"Fiction",badge:"On Sale",type:["featured","newarrivals"]},
+  {t:"Hollow Moon Rising",a:"Ines Falkner",p:22.50,op:null,r:5,c:"Fantasy",badge:"Bestseller",type:["bestseller"]},
+  {t:"The Garden of Small Truths",a:"Nadia Osei",p:15.75,op:null,r:4,c:"Non-Fiction",badge:null,type:["bestseller"]},
+  {t:"Static & Stardust",a:"Marcus Vela",p:18.40,op:null,r:5,c:"Sci-Fi",badge:"New",type:["newarrivals"]},
+  {t:"The Vanishing Hour",a:"Callum Ashby",p:17.90,op:null,r:4,c:"Mystery",badge:"New",type:["newarrivals"]}
+];
+
+const categories = [
+  {n:"Fiction",i:"📘",count:"1,240 titles"},{n:"Mystery",i:"🕵️",count:"860 titles"},
+  {n:"Fantasy",i:"🐉",count:"1,050 titles"},{n:"Romance",i:"💗",count:"980 titles"},
+  {n:"Science Fiction",i:"🚀",count:"720 titles"},{n:"History",i:"🏛️",count:"640 titles"},
+  {n:"Biography",i:"🖋️",count:"430 titles"},{n:"Children's Books",i:"🧸",count:"760 titles"},
+  {n:"Self-Help",i:"🌿",count:"510 titles"},{n:"Educational",i:"🎓",count:"680 titles"},
+  {n:"Horror",i:"🕯️",count:"390 titles"},{n:"Poetry",i:"🌙",count:"310 titles"}
+];
+
+const blogs = [
+  {d:"June 18, 2026",t:"Five Slow-Burn Fantasy Reads to Lose Yourself In",e:"g5",x:"From misty kingdoms to morally-gray heroes, here are the fantasy worlds our team can't stop recommending this season."},
+  {d:"June 9, 2026",t:"How to Build a Reading Habit That Actually Sticks",e:"g2",x:"Small rituals, cozy corners, and realistic goals — a gentle guide to reading more without the pressure."},
+  {d:"May 28, 2026",t:"Behind the Cover: An Interview with Ines Falkner",e:"g9",x:"We sat down with the author of The Dragon's Lantern to talk world-building, tea, and writing rituals."}
+];
+
+const authors = [
+  {n:"Elena Marlowe",genre:"Literary Fiction",init:"EM",g:['#b6a6e8','#8f78d1'],x:"Known for lyrical prose and quietly devastating endings, Elena has penned six novels exploring memory, family, and belonging."},
+  {n:"Ines Falkner",genre:"Fantasy",init:"IF",g:['#f6d3e2','#e0a4bc'],x:"A world-builder at heart, Ines crafts sweeping fantasy epics filled with dragons, morally-gray heroes, and slow-burn romance."},
+  {n:"Callum Ashby",genre:"Mystery & Thriller",init:"CA",g:['#fbefc4','#e8c47f'],x:"A former detective turned novelist, Callum writes twisty, atmospheric mysteries that keep readers guessing until the last page."},
+  {n:"Rosalind Hart",genre:"Romance",init:"RH",g:['#e9d3a3','#c9a15d'],x:"Rosalind's warm, witty romances have earned her a devoted following for stories that feel like a hug in book form."}
+];
+
+const testimonials = [
+  {n:"Amara Chen",role:"Verified Reader",r:5,x:"BookVerse feels like a bookshop run by friends who actually know my taste. Every recommendation has been perfect.",init:"AC",g:['#b6a6e8','#8f78d1']},
+  {n:"Daniel Osei",role:"Verified Reader",r:5,x:"The packaging alone made me tear up a little. And the handwritten note? Absolutely lovely touch.",init:"DO",g:['#f6d3e2','#e0a4bc']},
+  {n:"Priya Nair",role:"Verified Reader",r:4,x:"Fast shipping, gorgeous covers, and a genre selection that actually surprises me. My go-to bookstore now.",init:"PN",g:['#e8c47f','#c9a15d']}
+];
+
+const faqs = [
+  {q:"How long does shipping take?",a:"Standard shipping takes 3–5 business days within the country, and 7–12 business days internationally. Express options are available at checkout."},
+  {q:"Can I return a book if I don't love it?",a:"Absolutely. We offer a 30-day, no-questions-asked return policy on all unused, unmarked books in their original condition."},
+  {q:"Do you offer gift wrapping?",a:"Yes! Every order can be gift-wrapped for a small fee, complete with a handwritten note of your choosing at checkout."},
+  {q:"Are e-books or audiobooks available?",a:"Currently BookVerse specializes in physical books, but digital formats are on our roadmap for later this year."},
+  {q:"How do I track my order?",a:"Once your order ships, you'll receive a tracking link by email. You can also check order status anytime from your account dashboard."}
+];
+
+/* ============================================================
+   RENDER HELPERS
+============================================================ */
+function gradFor(i){ const g = gradients[i % gradients.length]; return `linear-gradient(155deg, ${g[0]}, ${g[1]})`; }
+function starString(r){ return '★★★★★'.slice(0,r) + '☆☆☆☆☆'.slice(0, 5-r); }
+
+function bookCard(b, i){
+  const priceHtml = b.op
+    ? `<span class="price"><span class="old">$${b.op.toFixed(2)}</span>$${b.p.toFixed(2)}</span>`
+    : `<span class="price">$${b.p.toFixed(2)}</span>`;
+  return `
+  <div class="book-card reveal in" data-cat="${b.c}" data-title="${b.t.toLowerCase()}" data-author="${b.a.toLowerCase()}">
+    <div class="book-cover" style="background:${gradFor(i)}">
+      ${b.badge ? `<span class="badge">${b.badge}</span>` : `<span></span>`}
+      <span class="cover-title">${b.t}</span>
+    </div>
+    <div class="book-info">
+      <span class="cat">${b.c}</span>
+      <h3>${b.t}</h3>
+      <p class="author">by ${b.a}</p>
+      <div class="book-meta">
+        <span class="stars">${starString(b.r)}</span>
+        ${priceHtml}
+      </div>
+      <button class="buy-btn" onclick="addToCart('${b.t.replace(/'/g,"")}')">Buy Now</button>
+    </div>
+  </div>`;
+}
+
+function renderGrid(id, list){
+  document.getElementById(id).innerHTML = list.map((b,i)=>bookCard(b,i)).join('');
+}
+renderGrid('featuredGrid', books.filter(b=>b.type.includes('featured')));
+renderGrid('bestsellerGrid', books.filter(b=>b.type.includes('bestseller')));
+renderGrid('arrivalsGrid', books.filter(b=>b.type.includes('newarrivals')));
+
+document.getElementById('authorGrid').innerHTML = authors.map(a=>`
+  <div class="author-card reveal in">
+    <div class="author-photo" style="background:linear-gradient(135deg, ${a.g[0]}, ${a.g[1]})">${a.init}</div>
+    <h4>${a.n}</h4>
+    <span class="author-genre">${a.genre}</span>
+    <p>${a.x}</p>
+    <div class="author-social">
+      <a href="#" title="Instagram">📷</a>
+      <a href="#" title="Twitter">🐦</a>
+      <a href="#" title="Website">🌐</a>
+    </div>
+  </div>`).join('');
+
+document.getElementById('catGrid').innerHTML = categories.map(c=>`
+  <div class="cat-card reveal in">
+    <div class="cat-icon">${c.i}</div>
+    <h4>${c.n}</h4>
+    <span>${c.count}</span>
+  </div>`).join('');
+
+document.getElementById('blogGrid').innerHTML = blogs.map((b,i)=>`
+  <div class="blog-card reveal in">
+    <div class="blog-thumb" style="background:${gradFor(i+3)}"><span class="qmark">"</span></div>
+    <div class="blog-body">
+      <span class="blog-date">${b.d}</span>
+      <h3>${b.t}</h3>
+      <p>${b.x}</p>
+      <a href="#" class="read-more">Read Article →</a>
+    </div>
+  </div>`).join('');
+
+document.getElementById('testiGrid').innerHTML = testimonials.map(t=>`
+  <div class="testi-card reveal in">
+    <span class="stars">${starString(t.r)}</span>
+    <p>"${t.x}"</p>
+    <div class="testi-person">
+      <div class="avatar" style="background:linear-gradient(135deg, ${t.g[0]}, ${t.g[1]})">${t.init}</div>
+      <div><h5>${t.n}</h5><span>${t.role}</span></div>
+    </div>
+  </div>`).join('');
+
+document.getElementById('faqList').innerHTML = faqs.map((f,i)=>`
+  <div class="faq-item reveal in" id="faq-${i}">
+    <div class="faq-q" onclick="toggleFaq(${i})">${f.q}<span class="plus">+</span></div>
+    <div class="faq-a"><p>${f.a}</p></div>
+  </div>`).join('');
+
+function toggleFaq(i){
+  const item = document.getElementById('faq-'+i);
+  const ans = item.querySelector('.faq-a');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(el=>{
+    el.classList.remove('open'); el.querySelector('.faq-a').style.maxHeight = null;
+  });
+  if(!isOpen){ item.classList.add('open'); ans.style.maxHeight = ans.scrollHeight + 'px'; }
+}
+
+/* ============================================================
+   FILTER TABS
+============================================================ */
+document.getElementById('tabFilters').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const filter = btn.dataset.filter;
+  document.querySelectorAll('#featuredGrid .book-card').forEach(card=>{
+    card.style.display = (filter==='all' || card.dataset.cat===filter) ? '' : 'none';
+  });
+});
+
+/* ============================================================
+   CART
+============================================================ */
+let cartCount = 0;
+const toast = document.getElementById('toast');
+function addToCart(title){
+  cartCount++;
+  document.getElementById('cartCount').textContent = cartCount;
+  toast.textContent = `"${title}" added to cart 🛍️`;
+  toast.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>toast.classList.remove('show'), 2400);
+}
+
+/* ============================================================
+   NAVBAR SCROLL STATE + BACK TO TOP
+============================================================ */
+const navbar = document.getElementById('navbar');
+const backTop = document.getElementById('backTop');
+window.addEventListener('scroll', ()=>{
+  const y = window.scrollY;
+  navbar.classList.toggle('scrolled', y > 40);
+  backTop.classList.toggle('show', y > 500);
+});
+backTop.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ============================================================
+   MOBILE MENU
+============================================================ */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const overlay = document.getElementById('overlay');
+function closeMenu(){ mobileMenu.classList.remove('open'); overlay.classList.remove('show'); hamburger.classList.remove('active'); }
+hamburger.addEventListener('click', ()=>{
+  mobileMenu.classList.toggle('open'); overlay.classList.toggle('show'); hamburger.classList.toggle('active');
+});
+document.getElementById('menuClose').addEventListener('click', closeMenu);
+overlay.addEventListener('click', ()=>{ closeMenu(); closeSearch(); });
+document.querySelectorAll('.mobile-menu a').forEach(a=>a.addEventListener('click', closeMenu));
+
+/* ============================================================
+   SEARCH
+============================================================ */
+const searchPanel = document.getElementById('searchPanel');
+const searchInput = document.getElementById('searchInput');
+document.getElementById('searchOpen').addEventListener('click', ()=>{
+  searchPanel.classList.add('open'); overlay.classList.add('show');
+  setTimeout(()=>searchInput.focus(), 300);
+});
+function closeSearch(){ searchPanel.classList.remove('open'); }
+document.getElementById('searchClose').addEventListener('click', ()=>{ closeSearch(); overlay.classList.remove('show'); });
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.toLowerCase().trim();
+  if(!q){ document.querySelectorAll('.book-card').forEach(c=>c.style.display=''); return; }
+  document.querySelectorAll('.book-card').forEach(card=>{
+    const match = card.dataset.title.includes(q) || card.dataset.author.includes(q) || card.dataset.cat.toLowerCase().includes(q);
+    card.style.display = match ? '' : 'none';
+  });
+  const featured = document.getElementById('featured');
+  if(q) featured.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* ============================================================
+   DARK MODE
+============================================================ */
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', ()=>{
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeToggle.textContent = isDark ? '🌙' : '☀️';
+});
+
+/* ============================================================
+   FORMS
+============================================================ */
+document.getElementById('newsletterForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  toast.textContent = "You're subscribed! Welcome to BookVerse 💌";
+  toast.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>toast.classList.remove('show'), 2600);
+  e.target.reset();
+});
+document.getElementById('contactForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  toast.textContent = "Message sent! We'll reply within 24 hours 📬";
+  toast.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>toast.classList.remove('show'), 2600);
+  e.target.reset();
+});
+
+/* ============================================================
+   SCROLL REVEAL
+============================================================ */
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){ entry.target.classList.add('in'); observer.unobserve(entry.target); }
+  });
+}, {threshold:.15});
+document.querySelectorAll('.reveal:not(.in)').forEach(el=>observer.observe(el));
+// also observe dynamically created cards not already marked "in"
+document.querySelectorAll('.reveal').forEach(el=>{ if(!el.classList.contains('in')) observer.observe(el); });
+</script>
+</body>
+</html>
